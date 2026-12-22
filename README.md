@@ -1,195 +1,166 @@
-# Daredevil – Embedded Spatial Awareness System
+<div align="center">
 
-A design-driven embedded system built to enhance human spatial awareness in high-risk or low-visibility environments using multi-directional ultrasonic sensing and adaptive haptic feedback.
+<img src="docs/images/banner.svg" alt="Daredevil" width="100%">
 
-This project is not just obstacle detection.  
-It is engineered as a human-machine interface for intuitive spatial perception.
+# Daredevil
 
----
+## ***"Feel what your eyes cannot see"***
 
-# 🧠 Design Thinking Approach
+**A standalone wearable that turns distance into vibration, on the side where the obstacle is.**<br>
+Three ultrasonic sensors, three motors, one ESP32. No screen, no sound, no training.
 
-## 1️⃣ Problem Identification
+🥇 **1st prize**, National Science Day Expo 2026, VNR VJIET<br>
+🥈 **2nd prize**, Project Expo at Emerge 2026, VNR VJIET<br>
+🥉 **3rd prize**, Innovathon 24-hour Hardware Hackathon 2026, VNR VJIET
 
-Humans have limited spatial awareness outside their visual field.  
-In defense, assistive mobility, and robotics applications, threats or obstacles often approach from blind zones (rear or lateral directions).
+[![license: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+![platform: ESP32](https://img.shields.io/badge/platform-ESP32-e7352c?logo=espressif&logoColor=white)
+![sensing: 3 x ultrasonic](https://img.shields.io/badge/sensing-3%20x%20ultrasonic-1f6feb)
+![range: alerts under 120 cm](https://img.shields.io/badge/range-alerts%20under%20120%20cm-orange)
+![simulation: MATLAB and Simulink](https://img.shields.io/badge/simulation-MATLAB%20and%20Simulink-e16737)
 
-Existing solutions:
-- Rely heavily on visual displays
-- Create cognitive overload
-- Do not provide intuitive directional feedback
+**[Design thinking](#design-thinking)** · **[How it works](#how-it-works)** · **[Run it yourself](#run-it-yourself)**
 
-The core question:
-**How can we convert environmental distance data into instinctive physical awareness?**
+<table>
+  <tr>
+    <td align="center" width="25%"><h3>📡 Sense</h3><sub>Three directions, one after another</sub></td>
+    <td align="center" width="25%"><h3>🧭 Map</h3><sub>Each sensor drives the motor on the same side</sub></td>
+    <td align="center" width="25%"><h3>📳 Pulse</h3><sub>Closer means faster, then constant</sub></td>
+    <td align="center" width="25%"><h3>🔋 Wear</h3><sub>Battery powered and fully standalone</sub></td>
+  </tr>
+</table>
 
----
+> **The innovation is not the sensor.** It is turning distance into something the body understands without thinking.
 
-## 2️⃣ Human-Centered Design Principle
-
-The system was designed around three key ideas:
-
-### • Directional Mapping
-Each sensing direction directly maps to a physical feedback location:
-- Rear sensor → Rear motor + Rear LED  
-- Left sensor → Left motor + Left LED  
-- Right sensor → Right motor + Right LED  
-
-This creates spatial consistency between detection and feedback.
-
-### • Intuitive Haptic Language
-Instead of complex audio cues, vibration intensity scales with distance:
-- Closer object → Stronger vibration  
-- Distant object → Mild vibration  
-- No object → Silence  
-
-The user does not need training to interpret it.
-
-### • Minimal Cognitive Load
-No screens.  
-No numbers.  
-No constant alerts.  
-
-Only necessary feedback when required.
+</div>
 
 ---
 
-# 🏗 System Architecture (Design Perspective)
+## Contents
 
-## Sensing Layer
-3× Ultrasonic Sensors placed to cover:
-- Rear
-- Left
-- Right
+[The problem](#the-problem) · [Design thinking](#design-thinking) · [How it works](#how-it-works) · [Wiring](#wiring) · [Run it yourself](#run-it-yourself) · [Repository map](#repository-map) · [What is and is not verified](#what-is-and-is-not-verified) · [Where it could help](#where-it-could-help) · [What is next](#what-is-next) · [Team](#team) · [Tech stack](#tech-stack) · [Licence](#licence)
 
-Design Choice:
-Ultrasonic sensing was selected for:
-- Low power consumption
-- Simplicity
-- Cost efficiency
-- Real-time measurement capability
+## The problem
 
----
+> [!IMPORTANT]
+> People notice little outside their field of view, and threats often come from there. Displays and beeps
+> ask for attention at the moment you have least to spare.
 
-## Processing Layer
-ESP32 Dev Module
+**The question behind the design:** how can distance become an instinct?
 
-Design Choice:
-- Real-time pulse measurement
-- Fast GPIO control
-- Expandable for wireless telemetry
-- Sufficient processing headroom for future motion analysis
+## Design thinking
 
----
+| Principle | What it means here |
+|---|---|
+| 🧭 **Direction maps to the body** | The left sensor drives the left motor. Nothing to decode |
+| 📳 **A simple language of touch** | Nearer is more urgent; nothing nearby is silence |
+| 🧠 **Low mental load** | No screens, no numbers, no constant alerts |
 
-## Actuation Layer
-ULN2003 Motor Driver + Vibration Motors
+| Challenge | Decision |
+|---|---|
+| Blind zones | Sensors facing three directions |
+| Overload | Touch instead of sight or sound |
+| GPIO pins cannot drive motors | ULN2003 driver stage |
+| Portability | Battery, charger and boost converter |
+| Room to grow | ESP32, with wireless and spare processing |
 
-Design Rationale:
-ESP32 GPIO cannot drive motors directly.
-ULN2003 provides:
-- Current amplification
-- Electrical isolation
-- Reliable switching
+## How it works
 
-Motors are mapped directionally for intuitive awareness.
+```mermaid
+flowchart LR
+    S1([Front sensor]) --> E
+    S2([Left sensor]) --> E
+    S3([Right sensor]) --> E
+    E[ESP32<br/>average of 2 readings,<br/>ignore changes under 5 cm] --> Z{Distance}
+    Z -->|120 cm or more| O([Silent])
+    Z -->|under 120 cm| P([Pulsing])
+    Z -->|25 cm or less| C([Constant])
+    P --> U[ULN2003] --> M([Motor on<br/>the same side])
+    C --> U
+```
 
----
+| Distance | Vibration |
+|---|---|
+| 120 cm or more | None |
+| 80 to 120 cm | Slow pulse, toggles about every 800 ms |
+| 50 to 80 cm | Medium pulse, about every 400 ms |
+| 25 to 50 cm | Fast pulse, about every 150 ms |
+| 25 cm or less | Constant |
 
-## Visual Layer
-3× LEDs for directional confirmation.
+Urgency is carried by **pulse speed**, not by motor strength. Pulse timing is approximate because reading the sensors takes time in the same loop.
 
-Design Purpose:
-- Secondary confirmation system
-- Useful during testing
-- Optional in final wearable form
+## Wiring
 
----
+| Direction | Trigger | Echo | Motor (through the ULN2003) |
+|---|---|---|---|
+| Front | GPIO 5 | GPIO 18 | GPIO 25 → IN1 |
+| Left | GPIO 17 | GPIO 16 | GPIO 26 → IN2 |
+| Right | GPIO 4 | GPIO 2 | GPIO 27 → IN3 |
 
-# ⚙️ Functional Workflow
+**Power:** battery → charging module → boost converter → 5 V rail for the sensors, motors and ESP32 VIN. **All grounds must be connected together.**
 
-1. Trigger pulse sent from ESP32.
-2. Echo pulse duration measured.
-3. Distance calculated.
-4. Threshold comparison executed.
-5. Corresponding motor and LED activated.
-6. Intensity adjusted proportionally.
+The complete tables are in **[firmware/pin_connections.md](firmware/pin_connections.md)**.
 
-System operates in continuous loop for real-time response.
+> [!WARNING]
+> Ultrasonic modules powered from 5 V can output 5 V on ECHO, and ESP32 pins are rated for 3.3 V. Use a voltage divider or a 3.3 V module.
 
----
+> [!NOTE]
+> Channel 1 is the **front** in the firmware, while the wiring guide calls its motor *rear*. It is the same channel: mount it to face
+> the direction you want covered. The guide also lists direction LEDs on GPIO 21, 22 and 23, which the current firmware does not drive.
 
-# 🔋 Power Design Strategy
+## Run it yourself
 
-Battery → Charging Module → Boost Converter → 5V Rail
+1. Wire the circuit.
+2. Open `firmware/daredevil_esp32_code/daredevil_esp32_code.ino` in the Arduino IDE. No extra libraries are needed.
+3. Select **ESP32 Dev Module** and upload.
+4. Open the Serial Monitor at **115200** to see `F: L: R:` distances in centimetres.
+5. Move a hand toward each sensor and feel the pulse speed up.
 
-Design Considerations:
-- Portability
-- Rechargeability
-- Stable voltage regulation
-- Common ground architecture for signal stability
+**Simulation:** run `simulations/daredevil_matlab.m` in MATLAB for six figures (haptic output, field of view, noise filtering, reaction
+time, battery life and a radar view), or open `simulations/daredevil_simulink.slx`.
 
-All system modules share common ground to prevent measurement noise and instability.
+## Repository map
 
----
+| Path | What is in it |
+|---|---|
+| `firmware/daredevil_esp32_code/` | ESP32 firmware |
+| `firmware/pin_connections.md` | Wiring tables |
+| `simulations/daredevil_matlab.m` | Presentation figures |
+| `simulations/daredevil_simulink.slx` | Simulink model |
 
-# 🛠 Key Design Decisions
+## What is and is not verified
 
-| Challenge | Design Solution |
-|------------|----------------|
-| Limited spatial awareness | Multi-direction sensing |
-| Cognitive overload | Haptic-based feedback |
-| GPIO current limits | ULN2003 driver stage |
-| Portability requirement | Battery-powered architecture |
-| Expandability | ESP32 platform selection |
+| Piece | Status |
+|---|---|
+| Firmware | Implements everything in the tables above |
+| Battery life | The simulation draws an assumed 4 to 5 hour curve; not measured |
+| Rain, dust and fog | Illustrated with synthetic noise only. The MATLAB median filter is not in the firmware |
+| Coverage | Three directions, not a full circle |
+| User trials | None documented here |
 
----
+> [!CAUTION]
+> A prototype. Do not rely on it as your only means of avoiding obstacles.
 
-# 📈 Scalability Vision
+## Where it could help
 
-The system architecture supports future enhancements:
+Assistive navigation · blind-zone awareness in defence · robot collision avoidance · industrial safety · navigation research
 
-- Motion detection using temporal derivative of distance
-- Threat classification logic
-- IMU integration
-- Wireless telemetry
-- LiDAR upgrade for higher precision
-- Adaptive AI-based environment learning
+## What is next
 
-The design intentionally keeps sensing, processing, and actuation modular.
+- [ ] Detect approaching objects from the change in distance
+- [ ] Motion sensor (IMU)
+- [ ] Wireless telemetry
+- [ ] LiDAR for finer distance
+- [ ] Threat classification and adaptive behaviour
 
----
+## Team
 
-# 🛡 Application Scope
+**T. Sharan, Anshul Bohini, Nithya Hasini, Advaitya Vora**: a bunch of engineers at Team Ketos.
 
-- Assistive wearable navigation systems
-- Defense blind-zone awareness
-- Robotics collision prevention
-- Industrial safety systems
-- Autonomous navigation research platforms
+## Tech stack
 
----
+ESP32 · Arduino C++ · Ultrasonic sensors · ULN2003 · MATLAB · Simulink
 
-# 🎯 Core Innovation
+## Licence
 
-The innovation is not the sensor.  
-It is the **conversion of spatial data into intuitive physical awareness**.
-
-This project demonstrates:
-
-- Embedded system architecture design
-- Human-centered interface engineering
-- Real-time signal processing
-- Power management strategy
-- Modular hardware design
-
----
-
-# 👤 Design Team
-
-T. Sharan, Anshul Bohini, Nithya Hasini, Advaitya Vora.
-
-a bunch of engineers at Team Ketos.  
-
----
-
-This project reflects applied embedded systems engineering with a strong emphasis on human-centric design and real-world usability.
+[MIT](LICENSE).
