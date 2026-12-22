@@ -14,6 +14,7 @@ Three ultrasonic sensors, three motors, one ESP32. No screen, no sound, no train
 ![sensing: 3 x ultrasonic](https://img.shields.io/badge/sensing-3%20x%20ultrasonic-1f6feb)
 ![range: alerts under 120 cm](https://img.shields.io/badge/range-alerts%20under%20120%20cm-orange)
 ![simulation: MATLAB and Simulink](https://img.shields.io/badge/simulation-MATLAB%20and%20Simulink-e16737)
+![awards: 1st, 2nd and 3rd prizes](https://img.shields.io/badge/awards-1st%2C%202nd%20and%203rd%20prizes-d4a017)
 
 **[Design thinking](#design-thinking)** · **[How it works](#how-it-works)** · **[Run it yourself](#run-it-yourself)**
 
@@ -34,7 +35,13 @@ Three ultrasonic sensors, three motors, one ESP32. No screen, no sound, no train
 
 ## Contents
 
-[The problem](#the-problem) · [Design thinking](#design-thinking) · [How it works](#how-it-works) · [Wiring](#wiring) · [Run it yourself](#run-it-yourself) · [Repository map](#repository-map) · [What is and is not verified](#what-is-and-is-not-verified) · [Recognition](#recognition) · [Where it could help](#where-it-could-help) · [What is next](#what-is-next) · [Team](#team) · [Tech stack](#tech-stack) · [Licence](#licence)
+[Achievements](#achievements) · [The problem](#the-problem) · [Design thinking](#design-thinking) · [How it works](#how-it-works) · [Wiring](#wiring) · [Run it yourself](#run-it-yourself) · [Repository map](#repository-map) · [What is and is not verified](#what-is-and-is-not-verified) · [Where it could help](#where-it-could-help) · [What is next](#what-is-next) · [Team](#team) · [Tech stack](#tech-stack) · [Licence](#licence)
+
+## Achievements
+
+🥇 **1st prize**, National Science Day Expo, VNR VJIET (2026), for innovation, business model and SDG alignment<br>
+🥈 **2nd prize**, Project Expo at Emerge, VNR VJIET (2026), for the upgraded wearable<br>
+🥉 **3rd prize**, Innovathon 24-hour hardware hackathon, VNR VJIET (2026)
 
 ## The problem
 
@@ -136,12 +143,6 @@ time, battery life and a radar view), or open `simulations/daredevil_simulink.sl
 
 > [!CAUTION]
 > A prototype. Do not rely on it as your only means of avoiding obstacles.
-
-## Recognition
-
-🥇 **1st**, National Science Day Expo, VNR VJIET (2026)<br>
-🥈 **2nd**, Project Expo at Emerge, VNR VJIET (2026)<br>
-🥉 **3rd**, Innovathon 24-hour hardware hackathon, VNR VJIET (2026)
 
 ## Where it could help
 
